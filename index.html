@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>健身菜單</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="健身菜單">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#111111" media="(prefers-color-scheme: dark)">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#111);--ink:light-dark(#111,#eee);--mute:light-dark(#666,#aaa);--line:light-dark(#ddd,#333);--soft:light-dark(#f4f4f4,#1c1c1c);--acc:light-dark(#0057d9,#6ea8ff);--warn:#d33}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Noto Sans TC",system-ui,-apple-system,"PingFang TC","Microsoft JhengHei",sans-serif;overflow-x:clip}
+header{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);padding:calc(10px + env(safe-area-inset-top)) calc(14px + env(safe-area-inset-right)) 0 calc(14px + env(safe-area-inset-left))}
+h1{font-size:20px;margin:0 0 8px;display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+#sync{font-size:12px;font-weight:400;color:var(--mute)}
+nav{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
+nav button{border:0;background:none;padding:10px 4px;font:inherit;font-size:15px;color:var(--mute);border-bottom:3px solid transparent;min-height:44px}
+nav button[aria-selected=true]{color:var(--ink);border-color:var(--ink);font-weight:700}
+main{max-width:640px;margin:0 auto;padding:14px calc(14px + env(safe-area-inset-right)) calc(80px + env(safe-area-inset-bottom)) calc(14px + env(safe-area-inset-left))}
+h2{font-size:15px;margin:22px 0 8px;color:var(--mute);font-weight:600}
+h2:first-child{margin-top:4px}
+input,select,button,textarea{font:inherit;font-size:16px;color:var(--ink)}
+input,select,textarea{width:100%;padding:9px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);min-height:44px}
+textarea{min-height:140px;resize:vertical}
+label{display:block;font-size:13px;color:var(--mute)}
+button{min-height:44px;padding:8px 14px;border:1px solid var(--line);border-radius:8px;background:var(--bg);cursor:pointer}
+button.pri,a.pri{background:var(--ink);color:var(--bg);border-color:var(--ink);font-weight:600}
+button.sm{min-height:36px;padding:4px 10px;font-size:14px}
+button.del{color:var(--warn)}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+a.btn{display:flex;align-items:center;justify-content:center;min-height:44px;padding:8px 14px;border:1px solid var(--line);border-radius:8px;color:var(--ink);text-decoration:none;text-align:center}
+a.btn.pri{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.g2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
+.form{display:grid;gap:10px;padding:12px;background:var(--soft);border-radius:10px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.row>*{flex:1 1 auto}
+ul{list-style:none;margin:0;padding:0}
+li.ex{display:flex;align-items:center;gap:8px;padding:10px 0;border-bottom:1px solid var(--line)}
+li.ex .t{flex:1}
+li.ex b{display:block;font-weight:600}
+.meta{font-size:14px;color:var(--mute)}
+.card{border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin-bottom:10px}
+.card.done{opacity:.55}
+.card .top{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+.card .top .t{flex:1;font-weight:600}
+.card .top input[type=checkbox]{width:22px;height:22px;min-height:0;flex:none}
+.tag{font-size:12px;border:1px solid var(--line);border-radius:99px;padding:1px 8px;color:var(--mute);font-weight:400;margin-left:6px}
+.sum{display:flex;gap:16px;flex-wrap:wrap;font-size:14px;color:var(--mute);margin:6px 0 12px}
+.sum b{color:var(--ink);font-size:18px}
+.pick li{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--line)}
+.pick input{width:22px;height:22px;min-height:0;flex:none}
+.pick label{font-size:16px;color:var(--ink);flex:1;display:block}
+.empty{color:var(--mute);padding:16px 0}
+pre{white-space:pre-wrap;background:var(--soft);padding:12px;border-radius:10px;font-family:inherit;font-size:14px;line-height:1.6;margin:0}
+.msg{font-size:14px;margin-top:8px;min-height:1.4em}
+.stack{display:grid;gap:8px}
+.note{font-size:13px;color:var(--mute);margin-top:6px}
+</style>
+</head>
+<body>
+<header>
+  <h1>健身菜單 <span id="sync">資料存在這支手機</span></h1>
+  <nav role="tablist">
+    <button role="tab" data-tab="lib">動作庫</button>
+    <button role="tab" data-tab="plan">訓練菜單</button>
+    <button role="tab" data-tab="cal">行事曆</button>
+    <button role="tab" data-tab="bak">備份</button>
+  </nav>
+</header>
+<main id="app"></main>
+<script>
+{
+const PARTS=['胸','背','腿','肩','二頭','三頭','核心','其他'];
+const SUBS={'胸':['上胸','中胸','下胸'],'背':['闊背','中上背','下背'],'腿':['股四頭','腿後側','臀部','小腿'],'肩':['前束','中束','後束'],'二頭':['長頭','短頭','肱肌'],'三頭':['長頭','外側頭','內側頭'],'核心':['腹直肌','腹斜肌','下背'],'其他':[]};
+const subOpts=(part,sel)=>'<option value="">（不分）</option>'+(SUBS[part]||[]).map(s=>`<option${s===sel?' selected':''}>${s}</option>`).join('');
+const subIdx=x=>{const i=(SUBS[x.part]||[]).indexOf(x.sub);return i<0?99:i};
+const EQS=['自由重量','器械式'],TOOLS=['槓鈴','啞鈴','壺鈴','其他輔助器材'];
+const opts=(arr,sel,none)=>`<option value="">${none}</option>`+arr.map(s=>`<option${s===sel?' selected':''}>${s}</option>`).join('');
+const eqOf=x=>x.eq==='自由重量'?(x.tool?'自由・'+x.tool:'自由重量'):(x.eq||'');
+const eqTag=x=>eqOf(x)?`<span class="tag">${esc(eqOf(x))}</span>`:'';
+const tagOf=i=>esc(i.part)+(i.sub?'・'+esc(i.sub):'');
+// 預設動作庫：[名稱, 部位, 細部, 器材類型, 自由重量器材, 重量, 次數, 組數]
+const DEF=[['槓鈴臥推','胸','中胸','自由重量','槓鈴',75,5,3],['啞鈴胸推','胸','上胸','自由重量','啞鈴',24,7,3],['飛鳥夾胸','胸','中胸','器械式','',54,9,3],['啞鈴臥推','胸','中胸','自由重量','啞鈴',32,7,3],['槓鈴胸推','胸','上胸','器械式','',60,9,3],['Dip','胸','下胸','器械式','',74,12,2],
+['引體向上','背','闊背','自由重量','其他輔助器材',74,12,3],['槓鈴俯身划船','背','中上背','自由重量','槓鈴',60,9,3],['坐姿滑輪下拉','背','闊背','器械式','',60,7,3],['直臂滑輪下拉','背','闊背','器械式','',21,8,3],['機械式划船（窄握）','背','中上背','器械式','',25,10,3],['闊背機械划船','背','闊背','器械式','',45,7,2],
+['槓鈴深蹲','腿','股四頭','自由重量','槓鈴',100,3,2],['RDL 羅馬尼亞硬舉','腿','腿後側','自由重量','槓鈴',70,9,3],['機械腿推','腿','股四頭','器械式','',160,5,2],['分腿蹲','腿','股四頭','自由重量','啞鈴',14,10,3],['大腿前側訓練','腿','股四頭','器械式','',54,11,3],['大腿後側訓練','腿','腿後側','器械式','',39,7,2],
+['機械飛鳥','肩','','器械式','',25,7,3],['機械反向飛鳥','肩','後束','器械式','',47,12,4],['啞鈴飛鳥','肩','中束','自由重量','啞鈴',12,9,3],['機械肩推','肩','前束','器械式','',20,12,4],['啞鈴肩推','肩','前束','自由重量','啞鈴',18,10,4],['啞鈴側平舉','肩','中束','自由重量','啞鈴',8,15,3],
+['W槓彎舉','二頭','','自由重量','槓鈴',25,7,4],['啞鈴彎舉','二頭','','自由重量','啞鈴',20,9,3],['啞鈴錘式彎舉','二頭','肱肌','自由重量','啞鈴',12,12,3],
+['Cable 滑輪下拉','三頭','外側頭','器械式','',18,9,2],['Cable 滑輪過頭拉伸','三頭','長頭','器械式','',20,10,3],['平板支撐(秒)','核心','','','',0,60,3]];
+const fresh=()=>({t:0,lib:DEF.map(([name,part,sub,eq,tool,w,reps,sets])=>({id:uid(),name,part,sub,eq,tool,w,reps,sets})),plans:{}});
+const uid=()=>Math.random().toString(36).slice(2,10);
+const pad=n=>String(n).padStart(2,'0');
+const ymd=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const num=v=>{const n=parseFloat(v);return isFinite(n)&&n>=0?n:0};
+const KEY='gym-menu-app-v1';
+const app=document.getElementById('app');
+let S=fresh();
+try{const x=JSON.parse(localStorage.getItem(KEY));if(x&&Array.isArray(x.lib))S=x}catch(e){}
+let tab='plan',cur=ymd(new Date()),editId=null,delId=null,picking=false;
+try{const v=sessionStorage.getItem('gym-view');if(v){const o=JSON.parse(v);tab=o.tab||tab;cur=o.cur||cur}}catch(e){}
+navigator.storage?.persist?.().catch(()=>{});
+
+/* ---------- 儲存（這支手機本機） ---------- */
+function save(){
+  for(const k in S.plans){const p=S.plans[k];if(!p.items.length&&!p.title)delete S.plans[k]}
+  S.t=Date.now();
+  try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){document.getElementById('sync').textContent='儲存失敗！請先備份'}
+}
+function plan(){return S.plans[cur]||(S.plans[cur]={title:'',time:'19:00',dur:60,items:[]})}
+function autoTitle(p){const parts=[...new Set(p.items.map(i=>i.part))];return parts.length?parts.join('＋')+' 訓練日':'訓練日'}
+function lineOf(i){return i.w>0?`${i.w} kg × ${i.reps} 下 × ${i.sets} 組`:`${i.reps} 下 × ${i.sets} 組`}
+
+/* ---------- 動作庫 ---------- */
+function renderLib(){
+  const e=S.lib.find(x=>x.id===editId)||{name:'',part:'胸',w:20,reps:10,sets:3};
+  let h=`<h2>${editId?'編輯動作':'新增動作'}</h2>
+  <form class="form" id="exForm">
+    <div><label for="fName">動作名稱</label><input id="fName" required value="${esc(e.name)}" placeholder="例如：槓鈴臥推"></div>
+    <div class="g2"><div><label for="fPart">部位</label><select id="fPart">${PARTS.map(p=>`<option${p===e.part?' selected':''}>${p}</option>`).join('')}</select></div>
+    <div><label for="fSub">細部</label><select id="fSub">${subOpts(e.part,e.sub)}</select></div></div>
+    <div class="g2"><div><label for="fEq">器材類型</label><select id="fEq">${opts(EQS,e.eq,'（未指定）')}</select></div>
+    <div id="toolBox"${e.eq==='自由重量'?'':' hidden'}><label for="fTool">自由重量器材</label><select id="fTool">${opts(TOOLS,e.tool,'（未指定）')}</select></div></div>
+    <div class="grid"><div><label for="fW">重量 kg</label><input id="fW" type="number" inputmode="decimal" step="0.5" min="0" value="${e.w}"></div>
+    <div><label for="fR">次數</label><input id="fR" type="number" inputmode="numeric" min="0" value="${e.reps}"></div>
+    <div><label for="fS">組數</label><input id="fS" type="number" inputmode="numeric" min="0" value="${e.sets}"></div></div>
+    <div class="row"><button class="pri" type="submit">${editId?'儲存修改':'加入動作庫'}</button>${editId?'<button type="button" data-a="cancel">取消</button>':''}</div>
+  </form>`;
+  for(const p of PARTS){
+    const xs=S.lib.filter(x=>x.part===p).sort((a,b)=>subIdx(a)-subIdx(b));if(!xs.length)continue;
+    h+=`<h2>${p}</h2><ul>`+xs.map(x=>`<li class="ex"><div class="t"><b>${esc(x.name)}${x.sub?`<span class="tag">${esc(x.sub)}</span>`:''}${eqTag(x)}</b><span class="meta">${lineOf(x)}</span></div>
+      <button class="sm" data-a="add1" data-id="${x.id}">＋菜單</button>
+      <button class="sm" data-a="edit" data-id="${x.id}">編輯</button>
+      <button class="sm del" data-a="del" data-id="${x.id}">${delId===x.id?'確定刪除':'刪除'}</button></li>`).join('')+'</ul>';
+  }
+  if(!S.lib.length)h+='<p class="empty">動作庫是空的，先在上面新增動作。</p>';
+  app.innerHTML=h;
+}
+
+/* ---------- 訓練菜單 ---------- */
+function renderPlan(){
+  const p=S.plans[cur]||{title:'',items:[]};
+  let h=`<div class="g2"><div><label for="pDate">日期</label><input id="pDate" type="date" value="${cur}"></div>
+  <div><label for="pTitle">菜單名稱</label><input id="pTitle" value="${esc(p.title)}" placeholder="${esc(autoTitle(p))}"></div></div>
+  <div class="sum" id="sum"></div>`;
+  if(!p.items.length)h+='<p class="empty">這天還沒有動作。按下方按鈕從動作庫加入。</p>';
+  h+='<div id="items">'+p.items.map((i,n)=>`<div class="card${i.done?' done':''}" data-i="${n}">
+    <div class="top"><input type="checkbox" aria-label="完成" data-a="done" ${i.done?'checked':''}><span class="t">${n+1}. ${esc(i.name)}<span class="tag">${tagOf(i)}</span>${eqTag(i)}</span>
+    <button class="sm" data-a="up" aria-label="上移">↑</button><button class="sm" data-a="down" aria-label="下移">↓</button><button class="sm del" data-a="rm" aria-label="移除">✕</button></div>
+    <div class="grid"><div><label>重量 kg</label><input type="number" inputmode="decimal" step="0.5" min="0" data-f="w" value="${i.w}"></div>
+    <div><label>次數</label><input type="number" inputmode="numeric" min="0" data-f="reps" value="${i.reps}"></div>
+    <div><label>組數</label><input type="number" inputmode="numeric" min="0" data-f="sets" value="${i.sets}"></div></div></div>`).join('')+'</div>';
+  if(picking){
+    h+=`<h2>從動作庫選擇（可多選，跨部位皆可）</h2><div class="pick">`;
+    for(const pt of PARTS){const xs=S.lib.filter(x=>x.part===pt).sort((a,b)=>subIdx(a)-subIdx(b));if(!xs.length)continue;
+      h+=`<h2>${pt}</h2><ul>`+xs.map(x=>`<li><input type="checkbox" id="pk_${x.id}" value="${x.id}"><label for="pk_${x.id}">${esc(x.name)}${x.sub?`<span class="tag">${esc(x.sub)}</span>`:''}${eqTag(x)} <span class="meta">${lineOf(x)}</span></label></li>`).join('')+'</ul>';}
+    h+=`</div><div class="row" style="margin-top:12px"><button class="pri" data-a="pickOk">加入所選</button><button data-a="pickNo">取消</button></div>`;
+  }else{
+    h+=`<div class="row" style="margin-top:8px"><button class="pri" data-a="pick">＋ 從動作庫加入</button>${p.items.length?'<button data-a="toCal">下一步：加入行事曆</button>':''}</div>`;
+    if(p.items.length)h+=`<div class="row" style="margin-top:8px"><button class="sm del" data-a="clear">${delId==='clear'?'確定清空這天的菜單':'清空菜單'}</button></div>`;
+  }
+  app.innerHTML=h;sum();
+}
+function sum(){
+  const el=document.getElementById('sum');if(!el)return;
+  const p=S.plans[cur];const it=p?p.items:[];
+  const sets=it.reduce((a,i)=>a+num(i.sets),0),vol=it.reduce((a,i)=>a+num(i.w)*num(i.reps)*num(i.sets),0);
+  el.innerHTML=`<span><b>${it.length}</b> 個動作</span><span><b>${sets}</b> 組</span><span>總訓練量 <b>${vol.toLocaleString()}</b> kg</span>`;
+}
+
+/* ---------- 行事曆 ---------- */
+function evText(p){
+  return p.items.map((i,n)=>`${n+1}. ${i.name}（${i.part}${i.sub?'・'+i.sub:''}${eqOf(i)?'／'+eqOf(i):''}）${lineOf(i)}`).join('\n');
+}
+function times(p){
+  const [hh,mm]=(p.time||'19:00').split(':').map(Number);
+  const [y,mo,d]=cur.split('-').map(Number);
+  const s=new Date(y,mo-1,d,hh,mm),e=new Date(s.getTime()+num(p.dur||60)*60000);
+  const iso=x=>`${ymd(x)}T${pad(x.getHours())}:${pad(x.getMinutes())}:00`;
+  return {s,e,isoS:iso(s),isoE:iso(e),g:x=>iso(x).replace(/[-:]/g,'')};
+}
+function gcalUrl(p){
+  const t=times(p),title=p.title||autoTitle(p);
+  return 'https://calendar.google.com/calendar/render?action=TEMPLATE&text='+encodeURIComponent('🏋 '+title)+'&dates='+t.g(t.s)+'/'+t.g(t.e)+'&details='+encodeURIComponent(evText(p));
+}
+function renderCal(){
+  const p=S.plans[cur];
+  if(!p||!p.items.length){app.innerHTML=`<p class="empty">${cur} 還沒有訓練菜單。先到「訓練菜單」加入動作。</p><button class="pri" data-a="goPlan">前往訓練菜單</button>`;return}
+  const title=p.title||autoTitle(p);
+  app.innerHTML=`<div class="g2"><div><label for="cDate">日期</label><input id="cDate" type="date" value="${cur}"></div>
+  <div><label for="cTime">開始時間</label><input id="cTime" type="time" value="${esc(p.time||'19:00')}"></div></div>
+  <div style="margin-top:8px"><label for="cDur">預計時長</label><select id="cDur">${[30,45,60,75,90,120].map(m=>`<option value="${m}"${num(p.dur||60)===m?' selected':''}>${m} 分鐘</option>`).join('')}</select></div>
+  <h2>行程內容預覽</h2><pre id="prev">${esc(title)}\n${esc(evText(p))}</pre>
+  <h2>Google 日曆</h2>
+  <div class="stack">
+    <a class="btn pri" id="glink" href="${esc(gcalUrl(p))}" target="_blank" rel="noopener">用 Google 日曆開啟並儲存</a>
+  </div>
+  <p class="note">會開啟 Google 日曆的新增畫面，標題、時間、訓練內容都已填好，確認後按「儲存」即可。</p>
+  <h2>Google Tasks</h2>
+  <div class="stack">
+    <button data-a="copy">複製訓練內容</button>
+    <a class="btn" href="https://tasks.google.com/" target="_blank" rel="noopener">開啟 Google Tasks</a>
+  </div>
+  <p class="note">Google Tasks 沒有可直接帶入內容的連結，請先複製，再到 Tasks 新增工作並貼上到「詳細資料」。</p>
+  <div class="msg" id="copyMsg"></div>`;
+}
+function refreshCal(){
+  const p=S.plans[cur];if(!p)return;
+  const title=p.title||autoTitle(p);
+  document.getElementById('prev').textContent=title+'\n'+evText(p);
+  document.getElementById('glink').href=gcalUrl(p);
+}
+
+/* ---------- 備份 ---------- */
+function renderBak(){
+  const n=Object.keys(S.plans).length;
+  app.innerHTML=`<p class="note" style="margin-top:0">資料只存在這支手機的這個 App 裡。換手機、或刪掉主畫面圖示前，請先匯出備份。</p>
+  <p class="meta">目前：動作庫 ${S.lib.length} 個動作、${n} 天的訓練菜單</p>
+  <h2>匯出備份</h2>
+  <div class="stack">
+    <button class="pri" data-a="expFile">下載備份檔（.json）</button>
+    <button data-a="expCopy">複製備份文字</button>
+  </div>
+  <p class="note">下載的檔案會存到「檔案」App；也可以複製文字後貼到備忘錄保存。</p>
+  <div class="msg" id="expMsg"></div>
+  <h2>匯入備份</h2>
+  <div class="stack">
+    <label for="impFile" style="font-size:16px;color:var(--ink)">選擇備份檔
+      <input id="impFile" type="file" accept=".json,application/json,text/plain"></label>
+    <label for="impText">或貼上備份文字</label>
+    <textarea id="impText" placeholder="把備份文字貼在這裡"></textarea>
+    <button data-a="impGo">匯入貼上的文字</button>
+  </div>
+  <p class="note">匯入會取代這支手機上目前的所有資料。</p>
+  <div class="msg" id="impMsg"></div>
+  <h2>重設</h2>
+  <button class="del" data-a="reset">${delId==='reset'?'確定：清除全部並還原預設動作庫':'還原預設動作庫（清除全部資料）'}</button>`;
+}
+function backupText(){return JSON.stringify({app:'gym-menu',v:1,exported:new Date().toISOString(),data:S})}
+function importText(txt){
+  const m=document.getElementById('impMsg');
+  try{
+    const o=JSON.parse(txt),d=o&&o.data?o.data:o;
+    if(!d||!Array.isArray(d.lib))throw 0;
+    S={t:Date.now(),lib:d.lib,plans:d.plans||{}};
+    try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}
+    render();document.getElementById('impMsg').textContent='匯入完成：'+S.lib.length+' 個動作。';
+  }catch(e){m.textContent='這不是有效的備份內容，請確認是從本 App 匯出的。'}
+}
+
+/* ---------- 共用 ---------- */
+function render(){
+  document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===tab));
+  ({lib:renderLib,plan:renderPlan,cal:renderCal,bak:renderBak})[tab]();
+  try{sessionStorage.setItem('gym-view',JSON.stringify({tab,cur}))}catch(e){}
+}
+function go(t){tab=t;picking=false;delId=null;render();scrollTo(0,0)}
+document.querySelector('nav').addEventListener('click',e=>{const b=e.target.closest('button');if(b)go(b.dataset.tab)});
+
+app.addEventListener('submit',e=>{
+  e.preventDefault();
+  const v=id=>document.getElementById(id).value;
+  const name=v('fName').trim();if(!name)return;
+  const o={name,part:v('fPart'),sub:v('fSub'),eq:v('fEq'),tool:v('fEq')==='自由重量'?v('fTool'):'',w:num(v('fW')),reps:num(v('fR')),sets:num(v('fS'))};
+  if(editId)Object.assign(S.lib.find(x=>x.id===editId),o);else S.lib.push({id:uid(),...o});
+  editId=null;save();render();
+});
+
+app.addEventListener('click',async e=>{
+  const b=e.target.closest('[data-a]');if(!b)return;
+  const a=b.dataset.a,id=b.dataset.id,card=b.closest('.card'),n=card?+card.dataset.i:-1;
+  if(a!=='del'&&a!=='clear'&&a!=='reset')delId=null;
+  const add=x=>plan().items.push({id:uid(),ref:x.id,name:x.name,part:x.part,sub:x.sub||'',eq:x.eq||'',tool:x.tool||'',w:x.w,reps:x.reps,sets:x.sets,done:false});
+  switch(a){
+    case 'edit':editId=id;render();scrollTo(0,0);break;
+    case 'cancel':editId=null;render();break;
+    case 'del':if(delId===id){S.lib=S.lib.filter(x=>x.id!==id);delId=null;save()}else delId=id;render();break;
+    case 'add1':{const x=S.lib.find(x=>x.id===id);add(x);save();b.textContent='已加入 ✓';setTimeout(()=>{if(b.isConnected)b.textContent='＋菜單'},1200);break}
+    case 'pick':picking=true;render();break;
+    case 'pickNo':picking=false;render();break;
+    case 'pickOk':document.querySelectorAll('.pick input:checked').forEach(c=>add(S.lib.find(x=>x.id===c.value)));picking=false;save();render();break;
+    case 'up':case 'down':{const it=plan().items,m=a==='up'?n-1:n+1;if(m<0||m>=it.length)return;[it[n],it[m]]=[it[m],it[n]];save();render();break}
+    case 'rm':plan().items.splice(n,1);save();render();break;
+    case 'clear':if(delId==='clear'){plan().items=[];delId=null;save()}else delId='clear';render();break;
+    case 'toCal':go('cal');break;
+    case 'goPlan':go('plan');break;
+    case 'copy':{const p=S.plans[cur],t=(p.title||autoTitle(p))+'（'+cur+' '+(p.time||'')+'）\n'+evText(p),m=document.getElementById('copyMsg');
+      try{await navigator.clipboard.writeText(t);m.textContent='已複製，可到 Google Tasks 貼上。'}catch(err){m.textContent='無法自動複製，請長按上方預覽文字手動複製。'}break}
+    case 'expFile':{const blob=new Blob([backupText()],{type:'application/json'}),u=URL.createObjectURL(blob),l=document.createElement('a');
+      l.href=u;l.download='健身菜單備份-'+ymd(new Date())+'.json';document.body.appendChild(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(u),5000);
+      document.getElementById('expMsg').textContent='已產生備份檔。';break}
+    case 'expCopy':{const m=document.getElementById('expMsg');
+      try{await navigator.clipboard.writeText(backupText());m.textContent='已複製備份文字，可貼到備忘錄保存。'}
+      catch(err){document.getElementById('impText').value=backupText();m.textContent='無法自動複製，已把備份文字放到下方欄位，請手動全選複製。'}break}
+    case 'impGo':importText(document.getElementById('impText').value);break;
+    case 'reset':if(delId==='reset'){S=fresh();delId=null;save()}else delId='reset';render();break;
+  }
+});
+
+app.addEventListener('change',e=>{
+  const t=e.target;
+  if(t.id==='impFile'&&t.files[0]){t.files[0].text().then(importText);return}
+  if(t.id==='fPart'){document.getElementById('fSub').innerHTML=subOpts(t.value,'');return}
+  if(t.id==='fEq'){document.getElementById('toolBox').hidden=t.value!=='自由重量';return}
+  if(t.dataset.a==='done'){const n=+t.closest('.card').dataset.i;plan().items[n].done=t.checked;t.closest('.card').classList.toggle('done',t.checked);save();return}
+  if(t.id==='pDate'||t.id==='cDate'){if(t.value){cur=t.value;picking=false;render()}return}
+  if(t.id==='cDur'){plan().dur=num(t.value);save();refreshCal();return}
+});
+app.addEventListener('input',e=>{
+  const t=e.target;
+  if(t.dataset.f){const n=+t.closest('.card').dataset.i;plan().items[n][t.dataset.f]=num(t.value);save();sum();return}
+  if(t.id==='pTitle'){plan().title=t.value.trim();save();return}
+  if(t.id==='cTime'&&t.value){plan().time=t.value;save();refreshCal();return}
+});
+
+render();
+if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+}
+</script>
+</body>
+</html>
